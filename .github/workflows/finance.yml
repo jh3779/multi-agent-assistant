@@ -1,0 +1,40 @@
+name: Finance regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/llms/business_agent.py'
+      - 'app/tools/finance.py'
+      - 'app/schemas/finance.py'
+      - 'app/schemas/evaluation.py'
+      - 'app/services/finance.py'
+      - 'app/routers/finance.py'
+      - 'app/memory/**'
+      - 'app/llms/agent.py'
+      - 'app/tools/base.py'
+      - 'app/tools/web_search.py'
+      - 'app/dependencies.py'
+      - 'app/setting.py'
+      - 'tests/finance/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.github/workflows/finance.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finance-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: 의존성 설치
+        run: uv sync --dev --locked
+      - name: 금융 회귀 테스트 (외부 API 호출 없음)
+        run: uv run python -m unittest discover -s tests/finance -v

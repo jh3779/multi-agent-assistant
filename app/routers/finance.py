@@ -4,7 +4,11 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 
 from app.dependencies import get_finance_service
-from app.schemas.finance import FinanceAnswerResponse, FinanceQuestionRequest
+from app.schemas.finance import (
+    FinanceAnswerResponse,
+    FinanceQuestionRequest,
+    NonBlankText,
+)
 from app.services.finance import FinanceService
 
 router = APIRouter(prefix="/finance", tags=["finance"])
@@ -33,7 +37,7 @@ async def ask(
 async def stream_answer(
     request: Request,
     service: Annotated[FinanceService, Depends(get_finance_service)],
-    question: str = Query(min_length=1, max_length=500),
+    question: Annotated[NonBlankText, Query(min_length=1, max_length=500)],
 ) -> StreamingResponse:
     """답변을 SSE로 전달한다.
 

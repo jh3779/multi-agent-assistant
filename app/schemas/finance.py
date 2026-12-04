@@ -5,13 +5,36 @@
 뒷부분은 HTTP 요청·응답과 SSE 이벤트 스키마다.
 """
 
-from typing import Literal
+from datetime import UTC, datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
+
+NonBlankText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+CurrencyCode = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{3}$"),
+]
+
+
+class FinanceToolResult(BaseModel):
+    """도구 결과의 상태와 근거. JSON 문자열로 전달해 기존 도구 계약을 유지한다."""
+
+    status: Literal["success", "error"]
+    message: str
+    source: str
+    source_url: str
+    # 조회 시각과 데이터 기준일은 다르다. 주가의 기준 시각은 추정하지 않는다.
+    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    as_of: str | None = None
+    value: float | None = Field(default=None, allow_inf_nan=False)
+    unit: str | None = None
+    symbol: str | None = None
 
 
 class GetStockPriceInput(BaseModel):
-    ticker: str = Field(
+    ticker: NonBlankText = Field(
+        max_length=100,
         description=(
             "종목명 또는 야후 파이낸스 심볼. "
             "국내 상장사는 한글 종목명을 그대로 넣어도 된다(삼성전자, 에코프로비엠). "
@@ -19,18 +42,18 @@ class GetStockPriceInput(BaseModel):
             "심볼을 확실히 아는 경우에만 심볼로 넣는다"
             "(미국 종목 AAPL, 국내 005930.KS, 지수 ^KS11). "
             "종목명은 정식 명칭을 쓴다. 예: '현대차'보다 '현대자동차'."
-        )
+        ),
     )
 
 
 class GetExchangeRateInput(BaseModel):
-    base_currency: str = Field(
+    base_currency: CurrencyCode = Field(
         description=(
             "기준이 되는 통화의 ISO 4217 코드. 대문자 3글자. "
             "예: 달러 USD, 원 KRW, 엔 JPY, 유로 EUR, 위안 CNY."
         )
     )
-    target_currency: str = Field(
+    target_currency: CurrencyCode = Field(
         description=(
             "환산할 대상 통화의 ISO 4217 코드. 대문자 3글자. "
             "'달러 환율'처럼 한국 사용자가 통화 하나만 말하면 대상은 KRW다."
@@ -39,16 +62,17 @@ class GetExchangeRateInput(BaseModel):
 
 
 class GetInterestRateInput(BaseModel):
-    country: str = Field(
+    country: NonBlankText = Field(
+        max_length=50,
         description=(
             "조회할 국가. 한국어 국가명이나 국가 코드를 쓴다. 예: 한국, KR. "
             "질문에 나라가 없으면 한국으로 본다."
-        )
+        ),
     )
 
 
 class FinanceQuestionRequest(BaseModel):
-    question: str = Field(
+    question: NonBlankText = Field(
         min_length=1,
         max_length=500,
         description="금융 관련 질문",

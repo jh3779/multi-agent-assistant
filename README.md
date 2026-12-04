@@ -85,6 +85,7 @@ docs/                    # 설계·요구사항·사용 문서(아래 목록)
 | [docs/architecture.md](docs/architecture.md) | 계층 구조, 에이전트별 파이프라인, SSE 이벤트 형식 |
 | [docs/navigation.md](docs/navigation.md) | 파일별 역할 지도 |
 | [docs/07_usage.md](docs/07_usage.md) | 채팅 UI·file-converter 사용법(curl, Python) |
+| [docs/finance.md](docs/finance.md) | 금융 조회 결과·출처, 오류 처리, 답변 검증, 회귀 테스트 |
 | [docs/branching.md](docs/branching.md) | 브랜치 규칙, PR 흐름, `main` 보호 설정 |
 | [docs/presentation.md](docs/presentation.md) | 발표 준비 자료(파일 변환 + 채팅 UI 담당 파트) |
 | [docs/00_project_brief.md](docs/00_project_brief.md) ~ [docs/06_open_questions.md](docs/06_open_questions.md) | 채팅 UI 요구사항 인터뷰 정본(브리프·요구사항·UI 플로우·화면 계약·미결 질문) |
@@ -105,7 +106,7 @@ docs/                    # 설계·요구사항·사용 문서(아래 목록)
 - 멀티턴 대화를 지원하지 않습니다. 요청마다 독립적으로 처리합니다(설계 결정, [docs/06_open_questions.md](docs/06_open_questions.md) DEC-001).
 - PDF 변환은 지원하지 않습니다. pandoc이 PDF를 입력으로 읽지 못하고, 출력에는 별도 LaTeX 엔진이 필요해 범위에서 제외했습니다.
 - 채팅 입력창은 파일 경로를 보내지 않습니다. 파일 변환은 채팅창으로 파일을 끌어다 놓는 별도 흐름으로 동작합니다.
-- 자동 테스트가 없습니다(`tests/`는 비어 있음). CI는 import 확인과 타입 체크(pyrefly)만 수행합니다([.github/workflows/ci.yml](.github/workflows/ci.yml)).
+- 금융 에이전트는 외부 API를 모킹하는 회귀 테스트가 있습니다([docs/finance.md](docs/finance.md)). 다른 에이전트는 아직 자동 테스트가 없고 공통 CI는 import 확인과 타입 체크(pyrefly)를 수행합니다([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 - 로그인·인증이 없는 단일 사용자 로컬 실행을 전제로 합니다. 외부에 그대로 배포하는 용도가 아닙니다.
 
 ## 라이선스
